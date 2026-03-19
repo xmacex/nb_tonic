@@ -14,6 +14,7 @@ local failsafe_kit = "/home/we/dust/code/nb_tonic/data/tonic_kits/default.tkit"
 local NUM_VOICES = 8
 
 local selected_voice = 1
+triggered_voice = nil
 local base_note = 0
 local choke = {1, 2, 3, 4, 5, 5, 6, 6}
 
@@ -209,6 +210,15 @@ local function add_params()
 
   params:add_number("nb_tonic_selected_voice", "selected voice", 1, NUM_VOICES, 1)
   params:set_action("nb_tonic_selected_voice", function(n) selected_voice = n build_menu() end)
+  sel_voice = params:lookup_param("nb_tonic_selected_voice")
+  sel_voice.formatter = function(p)
+     local s="________"
+     s = s:sub(1, p.value-1)..p.value..s:sub(p.value+1)
+     if triggered_voice then
+	s = s:sub(1, triggered_voice-1).."*"..s:sub(triggered_voice+1)
+     end
+     return s
+  end
 
   for i = 1, NUM_VOICES do
     params:add_number("nb_tonic_choke_group_"..i, "choke group", 1, 6, choke[i])
@@ -361,10 +371,12 @@ function add_nb_tonic_player()
 
   function player:note_on(note, vel)
     local vox = ((note % 12) - base_note) % NUM_VOICES
+    triggered_voice = vox + 1
     trig_tonic(vox, vel)
   end
 
   function player:note_off(note)
+     triggered_voice = nil
   end
 
   function player:add_params()
